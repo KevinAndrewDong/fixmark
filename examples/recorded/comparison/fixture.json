@@ -1,0 +1,146 @@
+{
+  "repo": "repository",
+  "fix_commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+  "fixture": "synthetic; demonstrates plumbing, not model generalization",
+  "target_commit": "ae33a1ff183e46f41c88417ef4d58c86cb642089",
+  "expected": {
+    "sample_01.py": "violation",
+    "sample_02.py": "safe",
+    "sample_03.py": "violation",
+    "sample_04.py": "safe",
+    "sample_05.py": "safe",
+    "sample_06.py": "violation",
+    "sample_07.py": "safe",
+    "sample_08.py": "violation",
+    "sample_09.py": "safe",
+    "sample_10.py": "safe",
+    "sample_11.py": "unknown",
+    "sample_12.py": "unknown"
+  },
+  "witnesses": [
+    {
+      "path": "sample_01.py",
+      "scenarios": 8,
+      "leaking_executions": 4
+    },
+    {
+      "path": "sample_02.py",
+      "scenarios": 8,
+      "leaking_executions": 0
+    },
+    {
+      "path": "sample_03.py",
+      "scenarios": 8,
+      "leaking_executions": 2
+    },
+    {
+      "path": "sample_04.py",
+      "scenarios": 8,
+      "leaking_executions": 0
+    },
+    {
+      "path": "sample_05.py",
+      "scenarios": 8,
+      "leaking_executions": 0
+    },
+    {
+      "path": "sample_06.py",
+      "scenarios": 8,
+      "leaking_executions": 2
+    },
+    {
+      "path": "sample_07.py",
+      "scenarios": 8,
+      "leaking_executions": 0
+    },
+    {
+      "path": "sample_08.py",
+      "scenarios": 8,
+      "leaking_executions": 2
+    },
+    {
+      "path": "sample_09.py",
+      "scenarios": 8,
+      "leaking_executions": 0
+    },
+    {
+      "path": "sample_10.py",
+      "scenarios": 8,
+      "leaking_executions": 0
+    }
+  ],
+  "candidates": [
+    {
+      "id": "C0001",
+      "path": "sample_01.py",
+      "start_line": 1,
+      "end_line": 6
+    },
+    {
+      "id": "C0002",
+      "path": "sample_02.py",
+      "start_line": 1,
+      "end_line": 9
+    },
+    {
+      "id": "C0003",
+      "path": "sample_03.py",
+      "start_line": 1,
+      "end_line": 12
+    },
+    {
+      "id": "C0004",
+      "path": "sample_04.py",
+      "start_line": 1,
+      "end_line": 12
+    },
+    {
+      "id": "C0005",
+      "path": "sample_05.py",
+      "start_line": 1,
+      "end_line": 7
+    },
+    {
+      "id": "C0006",
+      "path": "sample_06.py",
+      "start_line": 1,
+      "end_line": 7
+    },
+    {
+      "id": "C0007",
+      "path": "sample_07.py",
+      "start_line": 1,
+      "end_line": 7
+    },
+    {
+      "id": "C0008",
+      "path": "sample_08.py",
+      "start_line": 1,
+      "end_line": 11
+    },
+    {
+      "id": "C0009",
+      "path": "sample_09.py",
+      "start_line": 1,
+      "end_line": 12
+    },
+    {
+      "id": "C0010",
+      "path": "sample_10.py",
+      "start_line": 1,
+      "end_line": 6
+    },
+    {
+      "id": "C0011",
+      "path": "sample_11.py",
+      "start_line": 1,
+      "end_line": 7
+    },
+    {
+      "id": "C0012",
+      "path": "sample_12.py",
+      "start_line": 1,
+      "end_line": 14
+    }
+  ]
+}

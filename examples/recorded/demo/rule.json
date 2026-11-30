@@ -1,0 +1,47 @@
+{
+  "title": "Release successful reader leases on every exit",
+  "rule": "After a reader successfully acquires a lease with lease_acquire(), ensure lease_release(item) runs on every subsequent exit, including exceptions; place use of the acquired item inside try/finally.",
+  "applies_when": [
+    "Reader code successfully acquires an item with lease_acquire().",
+    "The acquired lease requires balancing with lease_release()."
+  ],
+  "anchors": [
+    "lease_acquire()",
+    "lease_release(item)",
+    "from leases import lease_acquire, lease_release"
+  ],
+  "exceptions": [
+    "If lease_acquire() raises before returning, this rule does not require releasing an item."
+  ],
+  "uncertainties": [
+    "The seed does not establish ownership-transfer behavior or release obligations for other APIs."
+  ],
+  "evidence": [
+    {
+      "source": "message",
+      "quote": "Balance reader's successful lease_acquire with lease_release on every exit"
+    },
+    {
+      "source": "diff",
+      "quote": "+    try:\n+        return item.value\n+    finally:\n+        lease_release(item)"
+    }
+  ],
+  "version": 1,
+  "kind": "fixmark.rule",
+  "source": {
+    "commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+    "parent": "5b459fc82f6d9e7fa98840f26f3c38470370d95f",
+    "message": "Balance reader's successful lease_acquire with lease_release on every exit",
+    "diff": "diff --git a/reader.py b/reader.py\nindex 2012fcb..42a60ef 100644\n--- a/reader.py\n+++ b/reader.py\n@@ -1,6 +1,9 @@\n from leases import lease_acquire, lease_release\n \n \n def read():\n     item = lease_acquire()\n-    return item.value\n+    try:\n+        return item.value\n+    finally:\n+        lease_release(item)\n",
+    "diff_sha256": "3434ddac9c4951f27657620d1183c41dcb546b068eb2193d9342f595c833d47f"
+  },
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "model_calls": 1,
+    "usage": {
+      "input_tokens": 418,
+      "output_tokens": 258
+    },
+    "elapsed_seconds": 6.871859374921769
+  }
+}

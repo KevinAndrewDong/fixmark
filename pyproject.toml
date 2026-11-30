@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fixmark"
+version = "0.1.0"
+description = "Turn a fix into a source-backed rule and inspect sibling omissions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/KevinAndrewDong/fixmark"
+Issues = "https://github.com/KevinAndrewDong/fixmark/issues"
+
+[project.scripts]
+fixmark = "fixmark.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fixmark*"]

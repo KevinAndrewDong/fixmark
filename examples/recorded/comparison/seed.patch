@@ -1,0 +1,15 @@
+diff --git a/reader.py b/reader.py
+index 2012fcb..42a60ef 100644
+--- a/reader.py
++++ b/reader.py
+@@ -1,6 +1,9 @@
+ from leases import lease_acquire, lease_release
+ 
+ 
+ def read():
+     item = lease_acquire()
+-    return item.value
++    try:
++        return item.value
++    finally:
++        lease_release(item)

@@ -1,0 +1,27 @@
+{
+  "raw_seed": {
+    "title": "Checking rule from the supplied fix",
+    "rule": "{\"message\": \"Balance reader's successful lease_acquire with lease_release on every exit\", \"diff\": \"diff --git a/reader.py b/reader.py\\nindex 2012fcb..42a60ef 100644\\n--- a/reader.py\\n+++ b/reader.py\\n@@ -1,6 +1,9 @@\\n from leases import lease_acquire, lease_release\\n \\n \\n def read():\\n     item = lease_acquire()\\n-    return item.value\\n+    try:\\n+        return item.value\\n+    finally:\\n+        lease_release(item)\\n\"}",
+    "applies_when": [
+      "Infer the checking rule from this confirmed fix and apply it to the candidate."
+    ],
+    "anchors": [],
+    "exceptions": [],
+    "uncertainties": []
+  },
+  "extracted_rule": {
+    "title": "Release successfully acquired reader leases on every exit",
+    "rule": "After a reader successfully acquires a lease with lease_acquire(), ensure lease_release(item) runs on every subsequent exit, including exceptions while accessing item.value; use try/finally around the leased work.",
+    "applies_when": [
+      "Reader code successfully obtains an item from lease_acquire().",
+      "The acquired lease remains the reader's responsibility to release."
+    ],
+    "anchors": [],
+    "exceptions": [
+      "Acquisition that raises before returning an item does not reach the release obligation shown here."
+    ],
+    "uncertainties": [
+      "The seed does not establish failure sentinels, ownership-transfer behavior, or contracts for other APIs."
+    ]
+  }
+}

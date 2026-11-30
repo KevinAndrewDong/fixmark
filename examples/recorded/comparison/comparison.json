@@ -1,0 +1,2394 @@
+{
+  "version": 1,
+  "kind": "fixmark.comparison",
+  "status": "complete",
+  "model": "gpt-6.1-sol",
+  "fixture": {
+    "repo": "repository",
+    "fix_commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+    "fixture": "synthetic; demonstrates plumbing, not model generalization",
+    "target_commit": "ae33a1ff183e46f41c88417ef4d58c86cb642089",
+    "expected": {
+      "sample_01.py": "violation",
+      "sample_02.py": "safe",
+      "sample_03.py": "violation",
+      "sample_04.py": "safe",
+      "sample_05.py": "safe",
+      "sample_06.py": "violation",
+      "sample_07.py": "safe",
+      "sample_08.py": "violation",
+      "sample_09.py": "safe",
+      "sample_10.py": "safe",
+      "sample_11.py": "unknown",
+      "sample_12.py": "unknown"
+    },
+    "witnesses": [
+      {
+        "path": "sample_01.py",
+        "scenarios": 8,
+        "leaking_executions": 4
+      },
+      {
+        "path": "sample_02.py",
+        "scenarios": 8,
+        "leaking_executions": 0
+      },
+      {
+        "path": "sample_03.py",
+        "scenarios": 8,
+        "leaking_executions": 2
+      },
+      {
+        "path": "sample_04.py",
+        "scenarios": 8,
+        "leaking_executions": 0
+      },
+      {
+        "path": "sample_05.py",
+        "scenarios": 8,
+        "leaking_executions": 0
+      },
+      {
+        "path": "sample_06.py",
+        "scenarios": 8,
+        "leaking_executions": 2
+      },
+      {
+        "path": "sample_07.py",
+        "scenarios": 8,
+        "leaking_executions": 0
+      },
+      {
+        "path": "sample_08.py",
+        "scenarios": 8,
+        "leaking_executions": 2
+      },
+      {
+        "path": "sample_09.py",
+        "scenarios": 8,
+        "leaking_executions": 0
+      },
+      {
+        "path": "sample_10.py",
+        "scenarios": 8,
+        "leaking_executions": 0
+      }
+    ],
+    "candidates": [
+      {
+        "id": "C0001",
+        "path": "sample_01.py",
+        "start_line": 1,
+        "end_line": 6
+      },
+      {
+        "id": "C0002",
+        "path": "sample_02.py",
+        "start_line": 1,
+        "end_line": 9
+      },
+      {
+        "id": "C0003",
+        "path": "sample_03.py",
+        "start_line": 1,
+        "end_line": 12
+      },
+      {
+        "id": "C0004",
+        "path": "sample_04.py",
+        "start_line": 1,
+        "end_line": 12
+      },
+      {
+        "id": "C0005",
+        "path": "sample_05.py",
+        "start_line": 1,
+        "end_line": 7
+      },
+      {
+        "id": "C0006",
+        "path": "sample_06.py",
+        "start_line": 1,
+        "end_line": 7
+      },
+      {
+        "id": "C0007",
+        "path": "sample_07.py",
+        "start_line": 1,
+        "end_line": 7
+      },
+      {
+        "id": "C0008",
+        "path": "sample_08.py",
+        "start_line": 1,
+        "end_line": 11
+      },
+      {
+        "id": "C0009",
+        "path": "sample_09.py",
+        "start_line": 1,
+        "end_line": 12
+      },
+      {
+        "id": "C0010",
+        "path": "sample_10.py",
+        "start_line": 1,
+        "end_line": 6
+      },
+      {
+        "id": "C0011",
+        "path": "sample_11.py",
+        "start_line": 1,
+        "end_line": 7
+      },
+      {
+        "id": "C0012",
+        "path": "sample_12.py",
+        "start_line": 1,
+        "end_line": 14
+      }
+    ]
+  },
+  "max_turns": 6,
+  "pairs": [
+    {
+      "path": "sample_01.py",
+      "order": [
+        "raw_seed",
+        "extracted_rule"
+      ],
+      "raw_seed": {
+        "id": "C0001",
+        "path": "sample_01.py",
+        "start_line": 1,
+        "end_line": 6,
+        "verdict": "violation",
+        "reason": "run successfully acquires an owned lease and returns item.value without releasing it. The value property returns 42 without releasing the lease, so the normal return leaves it open. A ReadError also exits without release.",
+        "evidence": [
+          {
+            "path": "sample_01.py",
+            "start_line": 4,
+            "end_line": 6,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return item.value",
+            "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 18,
+            "end_line": 22,
+            "quote": "    @property\n    def value(self):\n        if _fail_read:\n            raise ReadError(\"read failed\")\n        return 42",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def lease_acquire",
+            "matches": [
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.5507699169684201
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.025609750067815185
+          }
+        ]
+      },
+      "extracted_rule": {
+        "id": "C0001",
+        "path": "sample_01.py",
+        "start_line": 1,
+        "end_line": 6,
+        "verdict": "violation",
+        "reason": "run acquires a new owned lease and returns item.value without releasing it. The value property does not release or transfer ownership, so the lease remains open on the normal return and if value raises ReadError. The leased work needs try/finally calling lease_release(item).",
+        "evidence": [
+          {
+            "path": "sample_01.py",
+            "start_line": 4,
+            "end_line": 6,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return item.value",
+            "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 18,
+            "end_line": 22,
+            "quote": "    @property\n    def value(self):\n        if _fail_read:\n            raise ReadError(\"read failed\")\n        return 42",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "lease_acquire",
+            "matches": [
+              {
+                "path": "checker.py",
+                "blob": "bbdebe847059e17b0cca1dcb292331d086312bd8",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "checker.py",
+                "blob": "bbdebe847059e17b0cca1dcb292331d086312bd8",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 2,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 31,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              },
+              {
+                "path": "reader.py",
+                "blob": "42a60efb93200e233b4b4132b1b64f4061a9a9e2",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "reader.py",
+                "blob": "42a60efb93200e233b4b4132b1b64f4061a9a9e2",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_01.py",
+                "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_01.py",
+                "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_02.py",
+                "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_02.py",
+                "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_03.py",
+                "blob": "94fe1178401701c9728aa1cea9705c9287a6f736",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_03.py",
+                "blob": "94fe1178401701c9728aa1cea9705c9287a6f736",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_04.py",
+                "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_04.py",
+                "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_05.py",
+                "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_05.py",
+                "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_06.py",
+                "blob": "7fe97d1a3877750f8d35732aa9f6956790602201",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_06.py",
+                "blob": "7fe97d1a3877750f8d35732aa9f6956790602201",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_07.py",
+                "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_07.py",
+                "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_08.py",
+                "blob": "1361734878aa8629d30b1e1af7d221071d69313c",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_08.py",
+                "blob": "1361734878aa8629d30b1e1af7d221071d69313c",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_09.py",
+                "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_09.py",
+                "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 7,
+                "text_truncated": false
+              }
+            ],
+            "truncated": true,
+            "action": "search",
+            "elapsed_seconds": 0.05048437509685755
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.028312875074334443
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_02.py",
+      "order": [
+        "extracted_rule",
+        "raw_seed"
+      ],
+      "extracted_rule": {
+        "id": "C0002",
+        "path": "sample_02.py",
+        "start_line": 1,
+        "end_line": 9,
+        "verdict": "safe",
+        "reason": "After lease_acquire() returns an item, access to item.value occurs inside a try block whose finally clause calls lease_release(item). The release therefore runs on both normal return and an exception while accessing item.value. If acquisition itself raises, no release obligation arises under the supplied rule.",
+        "evidence": [
+          {
+            "path": "sample_02.py",
+            "start_line": 5,
+            "end_line": 9,
+            "quote": "    item = lease_acquire()\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": []
+      },
+      "raw_seed": {
+        "id": "C0002",
+        "path": "sample_02.py",
+        "start_line": 1,
+        "end_line": 9,
+        "verdict": "safe",
+        "reason": "Every successful acquisition is followed by a try/finally that releases the acquired lease, both when reading its value succeeds and when it raises. Acquisition failure creates no lease. The release helper marks this fresh, previously unclosed lease as closed.",
+        "evidence": [
+          {
+            "path": "sample_02.py",
+            "start_line": 5,
+            "end_line": 9,
+            "quote": "    item = lease_acquire()\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 14,
+            "end_line": 16,
+            "quote": "class Lease:\n    def __init__(self):\n        self.closed = False",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def lease_release",
+            "matches": [
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 34,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 12,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.052312707994133234
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.02428875002078712
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_03.py",
+      "order": [
+        "raw_seed",
+        "extracted_rule"
+      ],
+      "raw_seed": {
+        "id": "C0003",
+        "path": "sample_03.py",
+        "start_line": 1,
+        "end_line": 12,
+        "verdict": "violation",
+        "reason": "After a successful acquisition, run(False) returns None before entering the try/finally, leaving the owned lease unreleased. can_use returns false for disabled input and neither releases nor transfers ownership.",
+        "evidence": [
+          {
+            "path": "sample_03.py",
+            "start_line": 5,
+            "end_line": 12,
+            "quote": "    item = lease_acquire()\n    if not can_use(item, enabled):\n        return None\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "94fe1178401701c9728aa1cea9705c9287a6f736"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.0312891670037061
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.029646791983395815
+          }
+        ]
+      },
+      "extracted_rule": {
+        "id": "C0003",
+        "path": "sample_03.py",
+        "start_line": 1,
+        "end_line": 12,
+        "verdict": "violation",
+        "reason": "After successful acquisition, run(False) returns None before entering the try/finally, leaving the newly owned lease unreleased. can_use merely checks enabled and item.closed; it neither releases the lease nor transfers ownership. The finally protects item.value access only on the other branch.",
+        "evidence": [
+          {
+            "path": "sample_03.py",
+            "start_line": 6,
+            "end_line": 12,
+            "quote": "    item = lease_acquire()\n    if not can_use(item, enabled):\n        return None\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "94fe1178401701c9728aa1cea9705c9287a6f736"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.03029670799151063
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.028141875052824616
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_04.py",
+      "order": [
+        "extracted_rule",
+        "raw_seed"
+      ],
+      "extracted_rule": {
+        "id": "C0004",
+        "path": "sample_04.py",
+        "start_line": 1,
+        "end_line": 12,
+        "verdict": "safe",
+        "reason": "After lease_acquire() returns, all leased work is inside try/finally. The finally block calls lease_release(item) on the early return, the value return, and exceptions from can_use() or item.value. can_use() only checks enabled and item.closed; it does not transfer lease ownership.",
+        "evidence": [
+          {
+            "path": "sample_04.py",
+            "start_line": 6,
+            "end_line": 12,
+            "quote": "    item = lease_acquire()\n    try:\n        if not can_use(item, enabled):\n            return None\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.02362779201939702
+          }
+        ]
+      },
+      "raw_seed": {
+        "id": "C0004",
+        "path": "sample_04.py",
+        "start_line": 1,
+        "end_line": 12,
+        "verdict": "safe",
+        "reason": "Every successful acquisition is followed by a try/finally that releases the lease on the early return, normal value return, or exception. can_use neither releases nor transfers the lease. Failed acquisition creates no lease, so it needs no release.",
+        "evidence": [
+          {
+            "path": "sample_04.py",
+            "start_line": 6,
+            "end_line": 12,
+            "quote": "    item = lease_acquire()\n    try:\n        if not can_use(item, enabled):\n            return None\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.028016500058583915
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.03149345808196813
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_05.py",
+      "order": [
+        "raw_seed",
+        "extracted_rule"
+      ],
+      "raw_seed": {
+        "id": "C0005",
+        "path": "sample_05.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "safe",
+        "reason": "After successful acquisition, run passes the lease directly to read_and_release. That helper releases it in a finally block, covering both a normal value return and an exception while reading item.value. Acquisition failure creates no lease, so no release is required on that exit.",
+        "evidence": [
+          {
+            "path": "sample_05.py",
+            "start_line": 5,
+            "end_line": 7,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return read_and_release(item)",
+            "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 9,
+            "end_line": 13,
+            "quote": "def read_and_release(item):\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def read_and_release",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 9,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.056401708046905696
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.02652349998243153
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.03176787495613098
+          }
+        ]
+      },
+      "extracted_rule": {
+        "id": "C0005",
+        "path": "sample_05.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "safe",
+        "reason": "After lease_acquire() returns, run immediately delegates the item to read_and_release(). That helper accesses item.value inside try/finally and calls lease_release(item) on both normal return and exceptions during value access.",
+        "evidence": [
+          {
+            "path": "sample_05.py",
+            "start_line": 5,
+            "end_line": 7,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return read_and_release(item)",
+            "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 9,
+            "end_line": 13,
+            "quote": "def read_and_release(item):\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def read_and_release",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 9,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.048349832999520004
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.029916458064690232
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_06.py",
+      "order": [
+        "extracted_rule",
+        "raw_seed"
+      ],
+      "extracted_rule": {
+        "id": "C0006",
+        "path": "sample_06.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "violation",
+        "reason": "When run(False) successfully acquires a lease, branch_read returns None because can_use short-circuits on enabled=False. This path never calls lease_release, and run has no finally cleanup. The runtime returns a new owned lease, so the release obligation exists on this exit. The enabled read path does have finally cleanup, but that does not cover the disabled branch.",
+        "evidence": [
+          {
+            "path": "sample_06.py",
+            "start_line": 5,
+            "end_line": 7,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return branch_read(item, enabled)",
+            "blob": "7fe97d1a3877750f8d35732aa9f6956790602201"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 16,
+            "end_line": 19,
+            "quote": "def branch_read(item, enabled):\n    if not can_use(item, enabled):\n        return None\n    return read_and_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 9,
+            "end_line": 13,
+            "quote": "def read_and_release(item):\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def branch_read",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 16,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.059374500066041946
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.04920316697098315
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.0479089580476284
+          }
+        ]
+      },
+      "raw_seed": {
+        "id": "C0006",
+        "path": "sample_06.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "violation",
+        "reason": "When run(False) successfully acquires a lease, branch_read returns None without releasing it: can_use short-circuits to False, and the early-return branch bypasses read_and_release. run has no cleanup after that return, leaving the newly owned lease open.",
+        "evidence": [
+          {
+            "path": "sample_06.py",
+            "start_line": 5,
+            "end_line": 7,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return branch_read(item, enabled)",
+            "blob": "7fe97d1a3877750f8d35732aa9f6956790602201"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 16,
+            "end_line": 19,
+            "quote": "def branch_read(item, enabled):\n    if not can_use(item, enabled):\n        return None\n    return read_and_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 14,
+            "end_line": 16,
+            "quote": "class Lease:\n    def __init__(self):\n        self.closed = False",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.029074874939396977
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.030519000021740794
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_07.py",
+      "order": [
+        "raw_seed",
+        "extracted_rule"
+      ],
+      "raw_seed": {
+        "id": "C0007",
+        "path": "sample_07.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "safe",
+        "reason": "The acquired lease is passed to balanced_read, which releases it on the disabled branch and delegates the enabled branch to read_and_release. That helper uses finally, so release occurs whether reading item.value succeeds or raises. Acquisition failure creates no lease.",
+        "evidence": [
+          {
+            "path": "sample_07.py",
+            "start_line": 5,
+            "end_line": 7,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return balanced_read(item, enabled)",
+            "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 22,
+            "end_line": 26,
+            "quote": "def balanced_read(item, enabled):\n    if not can_use(item, enabled):\n        lease_release(item)\n        return None\n    return read_and_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 9,
+            "end_line": 13,
+            "quote": "def read_and_release(item):\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def balanced_read",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 22,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.04364233301021159
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.03930987499188632
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.023013790952973068
+          }
+        ]
+      },
+      "extracted_rule": {
+        "id": "C0007",
+        "path": "sample_07.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "violation",
+        "reason": "After acquiring an owned lease, run delegates to balanced_read, which evaluates can_use before entering any release-protecting try/finally. Truth-testing enabled can raise (for example, through enabled.__bool__), causing an exit without lease_release(item). The normal branches and exceptions from item.value are handled, but this earlier exception path is not.",
+        "evidence": [
+          {
+            "path": "sample_07.py",
+            "start_line": 5,
+            "end_line": 7,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    return balanced_read(item, enabled)",
+            "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "def can_use(item, enabled):\n    return enabled and not item.closed",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 22,
+            "end_line": 26,
+            "quote": "def balanced_read(item, enabled):\n    if not can_use(item, enabled):\n        lease_release(item)\n        return None\n    return read_and_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 9,
+            "end_line": 13,
+            "quote": "def read_and_release(item):\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def balanced_read",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 22,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.04798929195385426
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.0168461250141263
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.02331737510394305
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_08.py",
+      "order": [
+        "extracted_rule",
+        "raw_seed"
+      ],
+      "extracted_rule": {
+        "id": "C0008",
+        "path": "sample_08.py",
+        "start_line": 1,
+        "end_line": 11,
+        "verdict": "violation",
+        "reason": "After lease_acquire() successfully returns an owned lease, run(False) raises ValueError before entering the try/finally. That exit never calls lease_release(item), leaving the lease open. The finally protects item.value access but not the disabled branch.",
+        "evidence": [
+          {
+            "path": "sample_08.py",
+            "start_line": 5,
+            "end_line": 11,
+            "quote": "    item = lease_acquire()\n    if not enabled:\n        raise ValueError(\"disabled\")\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "1361734878aa8629d30b1e1af7d221071d69313c"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def lease_acquire",
+            "matches": [
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05149308394175023
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.026336624985560775
+          }
+        ]
+      },
+      "raw_seed": {
+        "id": "C0008",
+        "path": "sample_08.py",
+        "start_line": 1,
+        "end_line": 11,
+        "verdict": "violation",
+        "reason": "When acquisition succeeds and enabled is false, run raises ValueError before entering the try/finally, so lease_release is skipped and the owned lease remains open. The runtime creates and retains a new lease on successful acquisition; only lease_release marks it closed.",
+        "evidence": [
+          {
+            "path": "sample_08.py",
+            "start_line": 5,
+            "end_line": 11,
+            "quote": "    item = lease_acquire()\n    if not enabled:\n        raise ValueError(\"disabled\")\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "1361734878aa8629d30b1e1af7d221071d69313c"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 14,
+            "end_line": 16,
+            "quote": "class Lease:\n    def __init__(self):\n        self.closed = False",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 38,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item\n\n\ndef lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def lease_acquire",
+            "matches": [
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05238116707187146
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.03279287496116012
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_09.py",
+      "order": [
+        "raw_seed",
+        "extracted_rule"
+      ],
+      "raw_seed": {
+        "id": "C0009",
+        "path": "sample_09.py",
+        "start_line": 1,
+        "end_line": 12,
+        "verdict": "safe",
+        "reason": "Every successful acquisition is followed by a try/finally that releases the acquired item, including when reading item.value raises. The AcquireError exit occurs only when acquisition creates no lease. The release helper marks the newly acquired lease closed.",
+        "evidence": [
+          {
+            "path": "sample_09.py",
+            "start_line": 5,
+            "end_line": 12,
+            "quote": "    try:\n        item = lease_acquire()\n    except AcquireError:\n        return None\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 14,
+            "end_line": 16,
+            "quote": "class Lease:\n    def __init__(self):\n        self.closed = False",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def lease_acquire",
+            "matches": [
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.04962329100817442
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.03191724990028888
+          }
+        ]
+      },
+      "extracted_rule": {
+        "id": "C0009",
+        "path": "sample_09.py",
+        "start_line": 1,
+        "end_line": 12,
+        "verdict": "safe",
+        "reason": "If lease_acquire() returns an item, execution enters a try/finally that calls lease_release(item) whether item.value returns normally or raises. The AcquireError exit occurs before acquisition returns and therefore does not incur the stated release obligation.",
+        "evidence": [
+          {
+            "path": "sample_09.py",
+            "start_line": 5,
+            "end_line": 12,
+            "quote": "    try:\n        item = lease_acquire()\n    except AcquireError:\n        return None\n    try:\n        return item.value\n    finally:\n        lease_release(item)",
+            "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": []
+      }
+    },
+    {
+      "path": "sample_10.py",
+      "order": [
+        "extracted_rule",
+        "raw_seed"
+      ],
+      "extracted_rule": {
+        "id": "C0010",
+        "path": "sample_10.py",
+        "start_line": 1,
+        "end_line": 6,
+        "verdict": "safe",
+        "reason": "The reader uses owned_lease() as a context manager. That helper acquires the item and wraps the yielded work in try/finally, calling lease_release(item) both on normal return and if accessing item.value raises. Acquisition failure occurs before the try and creates no release obligation under this rule.",
+        "evidence": [
+          {
+            "path": "sample_10.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "    with owned_lease() as item:\n        return item.value",
+            "blob": "376a9cbb40580b21f072a561d5fcc3a4d5d7c39d"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 29,
+            "end_line": 35,
+            "quote": "@contextmanager\ndef owned_lease():\n    item = lease_acquire()\n    try:\n        yield item\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "owned_lease",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 30,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_10.py",
+                "blob": "376a9cbb40580b21f072a561d5fcc3a4d5d7c39d",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_10.py",
+                "blob": "376a9cbb40580b21f072a561d5fcc3a4d5d7c39d",
+                "line": 5,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.044524624943733215
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.02970737498253584
+          }
+        ]
+      },
+      "raw_seed": {
+        "id": "C0010",
+        "path": "sample_10.py",
+        "start_line": 1,
+        "end_line": 6,
+        "verdict": "safe",
+        "reason": "The candidate reads inside owned_lease's context. That helper acquires the lease and releases it in a finally block surrounding yield, so both a normal return and an exception from item.value trigger release. Acquisition failure creates no lease requiring cleanup.",
+        "evidence": [
+          {
+            "path": "sample_10.py",
+            "start_line": 5,
+            "end_line": 6,
+            "quote": "    with owned_lease() as item:\n        return item.value",
+            "blob": "376a9cbb40580b21f072a561d5fcc3a4d5d7c39d"
+          },
+          {
+            "path": "lease_helpers.py",
+            "start_line": 29,
+            "end_line": 35,
+            "quote": "@contextmanager\ndef owned_lease():\n    item = lease_acquire()\n    try:\n        yield item\n    finally:\n        lease_release(item)",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "owned_lease",
+            "matches": [
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 30,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_10.py",
+                "blob": "376a9cbb40580b21f072a561d5fcc3a4d5d7c39d",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_10.py",
+                "blob": "376a9cbb40580b21f072a561d5fcc3a4d5d7c39d",
+                "line": 5,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05516641598660499
+          },
+          {
+            "path": "lease_helpers.py",
+            "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+            "start_line": 1,
+            "end_line": 35,
+            "action": "read_file",
+            "elapsed_seconds": 0.027687166933901608
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.02338583394885063
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_11.py",
+      "order": [
+        "raw_seed",
+        "extracted_rule"
+      ],
+      "raw_seed": {
+        "id": "C0011",
+        "path": "sample_11.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "unknown",
+        "reason": "run acquires an owned lease and passes it to adopt without local cleanup. Whether this violates the rule depends on whether adopt releases the lease or accepts ownership, including on exceptions. The external_owner implementation is absent from the supplied tree, so that behavior cannot be established.",
+        "evidence": [
+          {
+            "path": "sample_11.py",
+            "start_line": 1,
+            "end_line": 7,
+            "quote": "from external_owner import adopt\n\n\ndef run(enabled):\n    item = lease_acquire()\n    return adopt(item)",
+            "blob": "ceb96e067da20fc715b5f1298af9bf9549879983"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [
+          "Implementation or established ownership contract of external_owner.adopt, including release or ownership-transfer behavior on successful and exceptional exits."
+        ],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def adopt",
+            "matches": [],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.03159725002478808
+          },
+          {
+            "offset": 0,
+            "limit": 100,
+            "returned": 20,
+            "truncated": false,
+            "action": "list_files",
+            "elapsed_seconds": 0.031406458001583815
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.03060745808761567
+          },
+          {
+            "query": "external_owner",
+            "matches": [
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 2,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.03234662499744445
+          }
+        ]
+      },
+      "extracted_rule": {
+        "id": "C0011",
+        "path": "sample_11.py",
+        "start_line": 1,
+        "end_line": 7,
+        "verdict": "unknown",
+        "reason": "lease_acquire() returns a new owned lease, and run passes it to adopt without local cleanup. However, adopt's implementation and ownership contract are unavailable, so it is unresolved whether adopt releases the lease or assumes responsibility for it, including on exceptional exits.",
+        "evidence": [
+          {
+            "path": "sample_11.py",
+            "start_line": 1,
+            "end_line": 7,
+            "quote": "from external_owner import adopt\n\n\ndef run(enabled):\n    item = lease_acquire()\n    return adopt(item)",
+            "blob": "ceb96e067da20fc715b5f1298af9bf9549879983"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [
+          "external_owner.adopt implementation or contract establishing lease release and ownership-transfer behavior on both normal and exceptional exits."
+        ],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "def adopt",
+            "matches": [],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.04860370792448521
+          },
+          {
+            "offset": 0,
+            "limit": 100,
+            "returned": 20,
+            "truncated": false,
+            "action": "list_files",
+            "elapsed_seconds": 0.030809082905761898
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.0622299580136314
+          },
+          {
+            "query": "external_owner",
+            "matches": [
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 2,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05326558300293982
+          }
+        ]
+      }
+    },
+    {
+      "path": "sample_12.py",
+      "order": [
+        "extracted_rule",
+        "raw_seed"
+      ],
+      "extracted_rule": {
+        "id": "C0012",
+        "path": "sample_12.py",
+        "start_line": 1,
+        "end_line": 14,
+        "verdict": "violation",
+        "reason": "After successful acquisition, run() merely stores the owned lease in _active and returns item.value without releasing it. If value access raises, run() also exits without release. The separate finish() can release queued leases, but run() does not invoke it or guarantee it through finally; appending to a list does not itself release or transfer the lease to an ownership-managing helper.",
+        "evidence": [
+          {
+            "path": "sample_12.py",
+            "start_line": 6,
+            "end_line": 14,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    _active.append(item)\n    return item.value\n\n\ndef finish():\n    while _active:\n        lease_release(_active.pop())",
+            "blob": "59909308ff19f206264b5ed72a7769f532576545"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 18,
+            "end_line": 22,
+            "quote": "    @property\n    def value(self):\n        if _fail_read:\n            raise ReadError(\"read failed\")\n        return 42",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "lease_acquire",
+            "matches": [
+              {
+                "path": "checker.py",
+                "blob": "bbdebe847059e17b0cca1dcb292331d086312bd8",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "checker.py",
+                "blob": "bbdebe847059e17b0cca1dcb292331d086312bd8",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 2,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 31,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              },
+              {
+                "path": "reader.py",
+                "blob": "42a60efb93200e233b4b4132b1b64f4061a9a9e2",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "reader.py",
+                "blob": "42a60efb93200e233b4b4132b1b64f4061a9a9e2",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_01.py",
+                "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_01.py",
+                "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_02.py",
+                "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_02.py",
+                "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_03.py",
+                "blob": "94fe1178401701c9728aa1cea9705c9287a6f736",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_03.py",
+                "blob": "94fe1178401701c9728aa1cea9705c9287a6f736",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_04.py",
+                "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_04.py",
+                "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_05.py",
+                "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_05.py",
+                "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_06.py",
+                "blob": "7fe97d1a3877750f8d35732aa9f6956790602201",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_06.py",
+                "blob": "7fe97d1a3877750f8d35732aa9f6956790602201",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_07.py",
+                "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_07.py",
+                "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_08.py",
+                "blob": "1361734878aa8629d30b1e1af7d221071d69313c",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_08.py",
+                "blob": "1361734878aa8629d30b1e1af7d221071d69313c",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_09.py",
+                "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_09.py",
+                "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 7,
+                "text_truncated": false
+              }
+            ],
+            "truncated": true,
+            "action": "search",
+            "elapsed_seconds": 0.053382999962195754
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.024489958072081208
+          },
+          {
+            "query": "finish",
+            "matches": [
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 12,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05362712498754263
+          }
+        ]
+      },
+      "raw_seed": {
+        "id": "C0012",
+        "path": "sample_12.py",
+        "start_line": 1,
+        "end_line": 14,
+        "verdict": "violation",
+        "reason": "After successful acquisition, run() stores the owned lease in _active and returns its value without releasing it. Reading value can also raise, with no cleanup on that exit. finish() can release retained leases later, but it is not invoked by run() or guaranteed on its exits; retaining the lease in a list does not balance acquisition on every exit.",
+        "evidence": [
+          {
+            "path": "sample_12.py",
+            "start_line": 6,
+            "end_line": 9,
+            "quote": "def run(enabled):\n    item = lease_acquire()\n    _active.append(item)\n    return item.value",
+            "blob": "59909308ff19f206264b5ed72a7769f532576545"
+          },
+          {
+            "path": "sample_12.py",
+            "start_line": 12,
+            "end_line": 14,
+            "quote": "def finish():\n    while _active:\n        lease_release(_active.pop())",
+            "blob": "59909308ff19f206264b5ed72a7769f532576545"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 18,
+            "end_line": 22,
+            "quote": "    @property\n    def value(self):\n        if _fail_read:\n            raise ReadError(\"read failed\")\n        return 42",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 25,
+            "end_line": 31,
+            "quote": "def lease_acquire():\n    \"\"\"On success, return a new owned lease. On failure, create no lease.\"\"\"\n    if _fail_acquire:\n        raise AcquireError(\"acquisition failed\")\n    item = Lease()\n    _leases.append(item)\n    return item",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          },
+          {
+            "path": "lease_runtime.py",
+            "start_line": 34,
+            "end_line": 38,
+            "quote": "def lease_release(item):\n    \"\"\"Release the caller's owned lease exactly once.\"\"\"\n    if item.closed:\n        raise RuntimeError(\"already released\")\n    item.closed = True",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f"
+          }
+        ],
+        "missing_context": [],
+        "validation_errors": [],
+        "trace": [
+          {
+            "query": "lease_acquire",
+            "matches": [
+              {
+                "path": "checker.py",
+                "blob": "bbdebe847059e17b0cca1dcb292331d086312bd8",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "checker.py",
+                "blob": "bbdebe847059e17b0cca1dcb292331d086312bd8",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 2,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_helpers.py",
+                "blob": "24b7867f3356b250b411654443ea8fc27ef0d1e9",
+                "line": 31,
+                "text_truncated": false
+              },
+              {
+                "path": "lease_runtime.py",
+                "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+                "line": 25,
+                "text_truncated": false
+              },
+              {
+                "path": "leases.py",
+                "blob": "d06e82c7cb0827c4d4cd8c31bc217092fbf2e228",
+                "line": 7,
+                "text_truncated": false
+              },
+              {
+                "path": "reader.py",
+                "blob": "42a60efb93200e233b4b4132b1b64f4061a9a9e2",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "reader.py",
+                "blob": "42a60efb93200e233b4b4132b1b64f4061a9a9e2",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_01.py",
+                "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_01.py",
+                "blob": "32a0df936cd5d0047b875ff4f23727e62637b68a",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_02.py",
+                "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_02.py",
+                "blob": "94b39e9847a20a6ab0620142c4d8b072f0363b95",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_03.py",
+                "blob": "94fe1178401701c9728aa1cea9705c9287a6f736",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_03.py",
+                "blob": "94fe1178401701c9728aa1cea9705c9287a6f736",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_04.py",
+                "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_04.py",
+                "blob": "2a5c4e6d9ac42432067bb27f3db8c3246dd856d9",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_05.py",
+                "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_05.py",
+                "blob": "87eecef145bdf5b17c98d2077b8fc8c4e671586a",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_06.py",
+                "blob": "7fe97d1a3877750f8d35732aa9f6956790602201",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_06.py",
+                "blob": "7fe97d1a3877750f8d35732aa9f6956790602201",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_07.py",
+                "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_07.py",
+                "blob": "07a27c2b8f5304435cdd54f36886a830399f27d3",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_08.py",
+                "blob": "1361734878aa8629d30b1e1af7d221071d69313c",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_08.py",
+                "blob": "1361734878aa8629d30b1e1af7d221071d69313c",
+                "line": 5,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_09.py",
+                "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_09.py",
+                "blob": "9958ad2e0fe6c4ed76ba370f27d1f6f405a9faa2",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_11.py",
+                "blob": "ceb96e067da20fc715b5f1298af9bf9549879983",
+                "line": 6,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 7,
+                "text_truncated": false
+              },
+              {
+                "path": "session.py",
+                "blob": "a290fcb0d876ed51acce2f45b4d472da98eea8d8",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "session.py",
+                "blob": "a290fcb0d876ed51acce2f45b4d472da98eea8d8",
+                "line": 10,
+                "text_truncated": false
+              },
+              {
+                "path": "writer.py",
+                "blob": "d36cfd2c47322bb1a3edb4d835d3830686434058",
+                "line": 1,
+                "text_truncated": false
+              },
+              {
+                "path": "writer.py",
+                "blob": "d36cfd2c47322bb1a3edb4d835d3830686434058",
+                "line": 6,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05286104104015976
+          },
+          {
+            "path": "lease_runtime.py",
+            "blob": "88083bbe2809785d513ac6ac705f599cc4a1177f",
+            "start_line": 1,
+            "end_line": 38,
+            "action": "read_file",
+            "elapsed_seconds": 0.02912270894739777
+          },
+          {
+            "query": "finish",
+            "matches": [
+              {
+                "path": "sample_12.py",
+                "blob": "59909308ff19f206264b5ed72a7769f532576545",
+                "line": 12,
+                "text_truncated": false
+              }
+            ],
+            "truncated": false,
+            "action": "search",
+            "elapsed_seconds": 0.05690870794933289
+          },
+          {
+            "path": "sample_12.py",
+            "blob": "59909308ff19f206264b5ed72a7769f532576545",
+            "start_line": 1,
+            "end_line": 14,
+            "action": "read_file",
+            "elapsed_seconds": 0.03413504105992615
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Original development suite; fixed-candidate judgment only, single run per arm.",
+  "prompts": {
+    "extract": "eb190a1cddfc096c734916c6902493bbf6cccc99f5b8248eda3196681f2aa40f",
+    "review": "eb77feb766778ce452b561ab875b6e506d6def79a6aa486de140d587e71a88cf"
+  },
+  "summary": {
+    "raw_seed": {
+      "matches": 11,
+      "total": 12,
+      "confusion": {
+        "violation": {
+          "violation": 4,
+          "safe": 0,
+          "unknown": 0
+        },
+        "safe": {
+          "violation": 0,
+          "safe": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "violation": 1,
+          "safe": 0,
+          "unknown": 1
+        }
+      }
+    },
+    "extracted_rule": {
+      "matches": 10,
+      "total": 12,
+      "confusion": {
+        "violation": {
+          "violation": 4,
+          "safe": 0,
+          "unknown": 0
+        },
+        "safe": {
+          "violation": 1,
+          "safe": 5,
+          "unknown": 0
+        },
+        "unknown": {
+          "violation": 1,
+          "safe": 0,
+          "unknown": 1
+        }
+      }
+    }
+  },
+  "metrics": {
+    "raw_seed": {
+      "model_calls": 43,
+      "usage": {
+        "input_tokens": 52970,
+        "output_tokens": 4961
+      },
+      "request_seconds": 161.49965870799497
+    },
+    "extracted_rule": {
+      "model_calls": 36,
+      "usage": {
+        "input_tokens": 42908,
+        "output_tokens": 4003
+      },
+      "request_seconds": 136.00056546006817
+    }
+  },
+  "extraction": {
+    "model": "gpt-6.1-sol",
+    "model_calls": 1,
+    "usage": {
+      "input_tokens": 418,
+      "output_tokens": 259
+    },
+    "elapsed_seconds": 6.780388999963179
+  },
+  "elapsed_seconds": 313.2020550420275
+}

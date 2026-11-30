@@ -1,0 +1,5 @@
+{
+  "repo": "repository",
+  "fix_commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+  "fixture": "synthetic; demonstrates plumbing, not model generalization"
+}

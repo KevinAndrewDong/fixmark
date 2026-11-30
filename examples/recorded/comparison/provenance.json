@@ -1,0 +1,46 @@
+{
+  "recorded_on": "2026-12-01",
+  "model": "gpt-6.1-sol",
+  "seed_commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+  "target_commit": "ae33a1ff183e46f41c88417ef4d58c86cb642089",
+  "source_files_sha256": {
+    ".gitignore": "0023a8451349dcffe9d0427da41f1fc5cc83ef150a9a8fde19b40b757628a83f",
+    "checker.py": "02cc9d7f0881bfaa61fbf2f09c91d8be119f2cb4d57582425da4eca262c300db",
+    "checks.py": "72978c472bd35fba9041c2e7e36a0a8b077270c14f176be9ebac70aff4f2c59a",
+    "lease_helpers.py": "50635ddacfe3d667771ef88998bf85d4afc93fcbddfc51965afd519382bd6c31",
+    "lease_runtime.py": "680e8fc6b9a89145581dad2c2ffcce76437bed9c9cc3ee449eb17bfc52e37c1f",
+    "leases.py": "22a4d58ef781d3cb1ef4ceed2950ad107d4b838a717498d155a8a0f4f5f67ede",
+    "reader.py": "67b16c65ac8966b2cf2897edc0dbac638b5a4c75e7bbb9e99b7d774d5d4bc6bc",
+    "sample_01.py": "c7af3f1968f7a708968beb1343d69b927e2dc0e9552762b53cc67ab70ec9887c",
+    "sample_02.py": "0b78a3d97aaf5af6af5089a4e6614046b44e48702b9cf963ffe9ff789d5aca82",
+    "sample_03.py": "dc1f85bbd3409b57a7dfdbf21f1ba2ac84a814bede572ce5add11d83bb74b0fb",
+    "sample_04.py": "9fa7aecf7e70f18a6266e1395f747ef2bff6d32b3df77b071adae419c6c2d554",
+    "sample_05.py": "b74eca3c8cf2c168387a8a515a9f0cf4d64a1cc20f836e37545197d480eb6bbb",
+    "sample_06.py": "76602c5db232d46a72f88baa77afcdb7ab76bc635c41211ac4c6900fd19208dd",
+    "sample_07.py": "962e9213a3e3798c20fd3fb43dd7dda3b3cb82bcf677f7ea4d5283143f0ca3df",
+    "sample_08.py": "cd647e537f82957b64bfbf79f2036675c6e90b41e385e1d70b675c7d5fb0bac7",
+    "sample_09.py": "1e5a287dd26d9f9064ecf4d09e00c7504d14446acbfb02fa9a53fca5a0821d34",
+    "sample_10.py": "5d9f94f3e879936055abe428dc1fcaf09979a2cbe72b79bcdaaef6dad45eb989",
+    "sample_11.py": "243e27257f5d15f69dcc6450aede218b2f28a94c72f3968d5fdaf07318d05a07",
+    "sample_12.py": "ffa1be8be16e93e6e83cdeb85c8daf56b0776f77522451d8f893a3e61d8b580e",
+    "session.py": "2b2fecda7c6f9ddedecfcf3a1808012b1af84e3e6dbf5345eb7180d818381e69",
+    "writer.py": "23c125e6139de1772ab20d65e0f6c26fdebcf6f44b13397f16c7c2dd5d4ac45c"
+  },
+  "runtime_sources_sha256": {
+    "fixmark/__init__.py": "68bb511e3899b5dbe3a56d5f68dd1a96f3c7538daefeb735ba41c34b77293ddd",
+    "fixmark/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "fixmark/cli.py": "0db2615c03dd33f77d595c49758ca6f05d20ade817972514ff72088a09d844f6",
+    "fixmark/demo.py": "3e2eb38fdca23ca827557035b06cc37a3b1882b4a3fef2653c7ea67cd116d436",
+    "fixmark/engine.py": "13de55a262f4a2bd4cc8516facae04a3a9ce5a3299e7179678e98e069af1a2d2",
+    "fixmark/errors.py": "cf144400828d5c2ab39793dc8af4bd87fff6f69b76a98ce51eda1f98e70ae29a",
+    "fixmark/model.py": "ad031a1afd33fc2d087b392ff279c3d63a6f5e084759b568f4f2479e56141c84",
+    "fixmark/repository.py": "b9de2007f4cfd8472dd61c9323996bf0d402288095813a3dafa9d5966a465d38",
+    "fixmark/schema.py": "3d182da2f17945fcaded405eb2c4e83ae3ec3bc04a322cd54c920513cf484161"
+  },
+  "prompts_sha256": {
+    "extract": "eb190a1cddfc096c734916c6902493bbf6cccc99f5b8248eda3196681f2aa40f",
+    "review": "eb77feb766778ce452b561ab875b6e506d6def79a6aa486de140d587e71a88cf"
+  },
+  "scope": "Original authored development fixtures, not independent or held-out. Provider identity and endpoint compatibility were not independently attested.",
+  "request_log_uncompressed_sha256": "1451c82bbe5191c4ead4c2de80005bdc157c3dca4562830b45c48658b336346a"
+}

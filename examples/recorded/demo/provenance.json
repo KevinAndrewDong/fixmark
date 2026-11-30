@@ -1,0 +1,31 @@
+{
+  "recorded_on": "2026-12-01",
+  "model": "gpt-6.1-sol",
+  "seed_commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+  "target_commit": "0b1d5a358cd61f360cc917703257b5877831967d",
+  "source_files_sha256": {
+    ".gitignore": "0023a8451349dcffe9d0427da41f1fc5cc83ef150a9a8fde19b40b757628a83f",
+    "checker.py": "02cc9d7f0881bfaa61fbf2f09c91d8be119f2cb4d57582425da4eca262c300db",
+    "checks.py": "72978c472bd35fba9041c2e7e36a0a8b077270c14f176be9ebac70aff4f2c59a",
+    "leases.py": "22a4d58ef781d3cb1ef4ceed2950ad107d4b838a717498d155a8a0f4f5f67ede",
+    "reader.py": "67b16c65ac8966b2cf2897edc0dbac638b5a4c75e7bbb9e99b7d774d5d4bc6bc",
+    "session.py": "2b2fecda7c6f9ddedecfcf3a1808012b1af84e3e6dbf5345eb7180d818381e69",
+    "writer.py": "23c125e6139de1772ab20d65e0f6c26fdebcf6f44b13397f16c7c2dd5d4ac45c"
+  },
+  "runtime_sources_sha256": {
+    "fixmark/__init__.py": "68bb511e3899b5dbe3a56d5f68dd1a96f3c7538daefeb735ba41c34b77293ddd",
+    "fixmark/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "fixmark/cli.py": "0db2615c03dd33f77d595c49758ca6f05d20ade817972514ff72088a09d844f6",
+    "fixmark/demo.py": "3e2eb38fdca23ca827557035b06cc37a3b1882b4a3fef2653c7ea67cd116d436",
+    "fixmark/engine.py": "13de55a262f4a2bd4cc8516facae04a3a9ce5a3299e7179678e98e069af1a2d2",
+    "fixmark/errors.py": "cf144400828d5c2ab39793dc8af4bd87fff6f69b76a98ce51eda1f98e70ae29a",
+    "fixmark/model.py": "ad031a1afd33fc2d087b392ff279c3d63a6f5e084759b568f4f2479e56141c84",
+    "fixmark/repository.py": "b9de2007f4cfd8472dd61c9323996bf0d402288095813a3dafa9d5966a465d38",
+    "fixmark/schema.py": "3d182da2f17945fcaded405eb2c4e83ae3ec3bc04a322cd54c920513cf484161"
+  },
+  "prompts_sha256": {
+    "extract": "eb190a1cddfc096c734916c6902493bbf6cccc99f5b8248eda3196681f2aa40f",
+    "review": "eb77feb766778ce452b561ab875b6e506d6def79a6aa486de140d587e71a88cf"
+  },
+  "scope": "Original authored development fixtures, not independent or held-out. Provider identity and endpoint compatibility were not independently attested."
+}

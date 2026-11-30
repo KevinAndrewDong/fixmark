@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run offline tests
+        run: python -m unittest discover -s tests -v
+      - name: Prepare original development cases
+        run: python -m examples.lease_lifecycle --out-dir "$RUNNER_TEMP/fixmark-cases" --prepare-only
+      - name: Build and install wheel outside checkout
+        if: matrix.python == '3.14'
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m venv "$RUNNER_TEMP/fixmark-smoke"
+          "$RUNNER_TEMP/fixmark-smoke/bin/python" -m pip install dist/fixmark-0.1.0-py3-none-any.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/fixmark-smoke/bin/fixmark" --version
+          "$RUNNER_TEMP/fixmark-smoke/bin/fixmark" --help
+          "$RUNNER_TEMP/fixmark-smoke/bin/fixmark" demo --out-dir "$RUNNER_TEMP/fixmark-installed-demo" --prepare-only
