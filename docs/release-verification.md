@@ -2,6 +2,12 @@
 
 Checked on 2026-12-01. The final local clean-snapshot run used Python 3.14.7 and Git 2.56.0 on macOS. The [CI workflow](../.github/workflows/ci.yml) tests Python 3.11, 3.12, 3.13 and 3.14 on Ubuntu. Live workflow results are separate from these local checks.
 
+## Published version
+
+[Fixmark v0.1.0](https://github.com/KevinAndrewDong/fixmark/releases/tag/v0.1.0) is public. The annotated tag points to the [initial source commit](https://github.com/KevinAndrewDong/fixmark/commit/3b24f344c6b6c2e16fb5d750fcc32063db015ed9). Both the [main-branch run](https://github.com/KevinAndrewDong/fixmark/actions/runs/46472500705) and the [release-tag run](https://github.com/KevinAndrewDong/fixmark/actions/runs/46472726591) passed all four Python jobs, including wheel installation outside the checkout on Python 3.14.
+
+The public README files and recorded examples were downloaded without authentication and matched the local publication hashes. The release wheel was also downloaded without authentication; its SHA-256 matches the locally built and installed wheel recorded below. The completion record in this document was added after the immutable release tag.
+
 ## Engineering checks
 
 | Check | Observed result |

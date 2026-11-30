@@ -52,5 +52,7 @@
 
 - [x] Run all tests and runtime witnesses; obtain fresh independent execution of high-risk boundaries in an isolated snapshot and fix Important findings.
 - [x] Check the exact publication file manifest and hashes; inspect for credentials and machine-specific data.
-- [ ] Commit the verified source, create the public repository, push the first commit and `v0.1.0` tag using existing user authorization.
-- [ ] Verify remote commit/tag, public visibility, example artifacts and CI. Mark the goal complete only after all required evidence exists.
+- [x] Commit the verified source, create the public repository, push the first commit and `v0.1.0` tag using existing user authorization.
+- [x] Verify remote commit/tag, public visibility, example artifacts and CI. Mark the goal complete only after all required evidence exists.
+
+Publication evidence: [release verification](../../release-verification.md#published-version). These completion checkboxes were updated after the immutable release tag was published.
